@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard</title>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- ✅ Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    :root{
+  --cell-size: 38px; /* base square size, will scale by media queries */
+  --cell-font: clamp(0.62rem, 0.9vw, 0.78rem);
+}
+*{box-sizing:border-box}
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #ffffff;
+      color: #000000;
+        -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  margin:0;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #e53935;
+      padding: 0.75rem 1rem;
+      color: #ffffff;
+    }
+
+    .left-section {
+      display: flex;
+      align-items: center;
+    }
+
+    .left-section i {
+      font-size: 1.5rem;
+      margin-right: 15px;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .left-section h3 {
+      margin: 0;
+      font-weight: bold;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .right-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    /* ✅ Sidebar with scroll */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -280px;
+      width: 240px;
+      height: 100%;
+      background-color: #ffffff;
+      padding-top: 20px;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.3);
+      transition: left 0.3s ease;
+      z-index: 1000;
+
+      /* ✅ Make sidebar scrollable */
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #e53935 #f1f1f1;
+    }
+
+    /* ✅ Scrollbar styling for Chrome/Edge */
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background-color: #e53935;
+      border-radius: 3px;
+    }
+
+    .sidebar.active {
+      left: 0;
+    }
+
+    .sidebar img {
+      width: 150px;
+      display: block;
+      margin: 0 auto 30px auto;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 12px 20px;
+      text-decoration: none;
+      color: #000000;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+
+    .sidebar a:hover {
+      background-color: #ebb5b5;
+      color: #ff0000;
+    }
+
+    .sidebar a i {
+      margin-right: 10px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      color: #ff0000;
+      margin: 15px 0 10px 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ✅ Overlay for sidebar */
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.4);
+      z-index: 999;
+    }
+
+    .overlay.active {
+      display: block;
+    }
+
+    /* ✅ Avatar */
+    .avatar {
+      width: 40px;
+      height: 40px;
+      background-color: #f1f35e;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: black;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .avatar:hover {
+      background-color: #fdd835;
+      transform: scale(1.1);
+    }
+
+    /* ✅ User Dropdown */
+    .user-dropdown {
+      position: absolute;
+      top: 60px;
+      right: 10px;
+      background: #222;
+      color: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      padding: 10px;
+      display: none;
+      min-width: 140px;
+      z-index: 9999;
+    }
+
+    .user-dropdown p {
+      margin: 0;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .user-dropdown p:hover {
+      background-color: #ebb5b5;
+      color: red;
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        width: 80%;
+        left: -80%;
+      }
+    }
+
+    /* Footer copyright */
+    .sidebar-footer {
+      text-align: center;
+      font-size: 12px;
+      color: #666;
+      margin: 20px 0 10px;
+    }
+    
+/* container */
+.page-wrap{
+  max-width:1400px;
+  margin:auto;
+}
+
+/* header */
+.header-box{
+  border:2px solid #000;
+  padding:8px 10px;
+  background:#fff;
+}
+.brand-logo{
+  max-width:120px;
+  height:auto;
+  display:block;
+  margin:auto;
+}
+.title-large{
+  font-weight:700;
+  font-size: clamp(2rem, 1.8vw, 1.35rem);
+}
+.title-sub{
+  font-weight:600;
+  font-size: clamp(0.9rem,1.1vw,1rem);
+  margin-top:0.15rem;
+  margin-bottom: 1 rem;
+}
+
+/* form controls in header */
+.form-row .form-floating{ min-width: 110px; }
+
+/* sheet area */
+.sheet-table-wrap{
+  border:1px solid rgba(0,0,0,0.06);
+  background:#fff;
+  margin-bottom:10px;
+}
+
+/* sticky small header inside table-area */
+.table-header{
+  background:#fafafa;
+  border-bottom:1px solid rgba(0,0,0,0.06);
+  padding:6px 8px;
+  z-index:5;
+}
+
+/* horizontal scroll area (allow large table) */
+.table-scroll{
+  overflow:auto;
+  -webkit-overflow-scrolling:touch;
+  border-top: 1px solid rgba(0,0,0,0.06);
+}
+
+/* --------- Sheet table (Excel-like squares) --------- */
+.sheet-table{
+  border-collapse:collapse;
+  table-layout: fixed;
+  width: max-content; /* allow wide horizontal scrolling */
+  min-width: 100%;
+  font-size: var(--cell-font);
+}
+
+/* header cells style */
+.sheet-table thead th{
+  background:#f7f7f7;
+  font-weight:700;
+  text-align:center;
+  padding:6px 4px;
+  border:1px solid #222;
+  vertical-align:middle;
+  position: sticky;
+  top:0;
+  z-index:4;
+}
+
+/* column widths */
+.col-sno{ width:48px; min-width:48px; max-width:80px; }
+.col-def{ width:220px; min-width:160px; max-width:320px; text-align:left; padding-left:8px; }
+.col-last{ width:110px; min-width:80px; max-width:150px; }
+.col-due{ width:120px; min-width:90px; max-width:140px; }
+
+/* day columns: equal fixed width squares */
+.sheet-table thead th.col-day,
+.sheet-table td.col-day{
+  width: var(--cell-size);
+  min-width: var(--cell-size);
+  max-width: var(--cell-size);
+  padding:0;
+  text-align:center;
+}
+
+/* table cells */
+.sheet-table td{
+  border:1px solid #222;
+  padding:0;
+  vertical-align:middle;
+  background:#fff;
+}
+
+/* make day cells square using aspect-ratio */
+.sheet-table td.daycell{
+  width: var(--cell-size);
+  min-width: var(--cell-size);
+  max-width: var(--cell-size);
+  padding:0;
+  text-align:center;
+  vertical-align:middle;
+  border:1px solid #222;
+  /* modern: force square */
+  aspect-ratio: 1 / 1;
+  display:inline-block;  
+  line-height: normal;
+  padding:6px 2px;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  font-size:var(--cell-font);
+}
+
+/* header date cells (top) also square */
+.sheet-table thead th.col-day{
+  aspect-ratio: 1 / 1;
+  display:inline-block;
+  line-height:var(--cell-size);
+  font-weight:700;
+}
+
+/* regular text columns that are not daycells */
+.sheet-table td.sno, .sheet-table td.def, .sheet-table td.last, .sheet-table td.due, .sheet-table td.totalcell {
+  padding:6px 8px;
+  min-height: var(--cell-size);
+  vertical-align:middle;
+  border:1px solid #222;
+  font-size:var(--cell-font);
+}
+
+/* total column (at right) */
+.col-total{ width:80px; min-width:70px; text-align:center; }
+
+/* section title look in left columns */
+.sheet-table td.def{
+  font-weight:600;
+  color:#000;
+}
+
+/* alternate faint row background for readability */
+.sheet-table tbody tr:nth-child(even) td { background: #fff; }
+.sheet-table tbody tr:nth-child(odd) td { background: #fff; }
+
+/* small screens: reduce cell-size */
+@media (max-width:1200px){
+  :root{ --cell-size:34px; }
+}
+@media (max-width:992px){
+  :root{ --cell-size:30px; }
+  .col-def{ width:180px; min-width:140px; }
+}
+@media (max-width:768px){
+  :root{ --cell-size:26px; }
+  .brand-logo{ max-width:90px; }
+  .col-def{ width:150px; min-width:120px; }
+  .form-row .form-floating{ min-width:90px;}
+}
+@media (max-width:420px){
+  :root{ --cell-size:22px; --cell-font:0.62rem;}
+  .col-def{ width:120px; min-width:100px; }
+  .form-row{ gap:6px; }
+}
+
+/* print rules */
+@media print{
+  .table-scroll{ overflow:visible !important; }
+  .sheet-table{ width:100%; }
+  .brand-logo{ max-width:100px; }
+  .header-box{ border:1px solid #000; }
+  .table-header{ position: static; }
+}
+
+/* small utility classes */
+.small-muted{ font-size:0.9rem; color:#666; }
+.d-none{ display:none !important; }
+
+
+  </style>
+</head>
+
+<body>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ✅ Header -->
+  <div class="header">
+    <div class="left-section">
+      <i class="fas fa-bars" id="menuBtn"></i>
+         <h4 id="pageTitle  header">Defect Recording Sheet </h4>
+    </div>
+ 
+    <div class="right-section">
+      <div class="avatar" id="userBtn">
+        <i class="fas fa-user-tie" alt="user"></i>
+      </div>
+    </div>
+  </div>
+    <!-- <div class="right-section">
+      <ul class="nav justify-content-end">
+        <li class="nav-item">
+          <a class="nav-link text-white" aria-current="page" href="AllSheet.html">𝖠𝗅𝗅 𝗌𝗁𝖾𝖾𝗍𝗌</a>
+        </li>
+      </ul>
+      <div class="avatar" id="userBtn">
+        <i class="fas fa-user-tie" alt="user"></i>
+      </div>
+    </div> -->
+  </div>
+
+  <!-- ✅ Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <img src="https://toyota.sparrowios.com/Images/Logo.png" alt="Toyota Boshoku">
+
+    <a href="DashboardNav.html"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
+    <a href="AllSheet.html"><i class="fa-solid fa-calendar-days"></i> All Sheets</a>
+
+    <div class="section-title">Checklist</div>
+    <a href="TrackRecordSheet.html"><i class="fa-solid fa-clipboard-list"></i> Track Record Sheet</a>
+    <a href="4M change Sheet.html"><i class="fa-solid fa-shuffle"></i> 4M Change Control Sheet</a>
+    <a href="PokeSheet.html"><i class="fa-solid fa-plug"></i> Poka Yoke</a>
+    <a href="./DefectRecording.html"><i class="fa-solid fa-triangle-exclamation"></i> Defect Recording Sheet</a>
+    <a href="./OperatorStatusVisual.html"><i class="fa-solid fa-user-gear"></i> Operator Status Visualization</a>
+    <a href="./ProductActualPlan.html"><i class="fa-solid fa-chart-bar"></i> Production Plan vs Actual</a>
+    <a href="./HourlyProductionSheet.html"><i class="fa-solid fa-chart-line"></i> Hourly Production Sheet</a>
+    <a href="./InProcessSheet.html"><i class="fa-solid fa-arrows-alt"></i> In-Process Sheet</a>
+    <a href="./SafetyChart.html"><i class="fa-solid fa-shield-halved"></i> Annual Safety Chart</a>
+    <a href="./Qchart.html"><i class="fa-solid fa-chart-pie"></i> Q Chart</a>
+
+    <div class="sidebar-footer">© 2025 Sparrow Risk Management Pvt. Ltd.</div>
+  </div>
+
+  <!-- ✅ User Dropdown -->
+  <div class="user-dropdown" id="userDropdown">
+    <p>Profile</p>
+    <p>Settings</p>
+    <p id="logoutBtn">Logout</p>
+  </div>
+
+ <div class="container-fluid page-wrap py-3">
+
+    <!-- HEADER -->
+  
+ <div class="pb-4 mb-3">
+      <div class="row g-3 align-items-center text-center">
+
+        <!-- LINE -->
+        <div class="col-12 col-md-4">
+          <div class="form-floating">
+            <select id="lineSelect" class="form-select form-select-sm">
+              <option value="YRA/YTA" selected>YRA/YTA</option>
+              <option value="YHB">YHB</option>
+              <option value="YNC">YNC</option>
+              <option value="YFG">YFG</option>
+              <option value="Y17">Y17</option>
+              <option value="YCA">YCA</option>
+              <option value="YSD">YSD</option>
+            </select>
+            <label>LINE</label>
+          </div>
+        </div>
+
+        <!-- MONTH -->
+        <div class="col-12 col-md-4">
+          <div class="form-floating">
+            <input id="monthInput" type="month" class="form-control form-control-sm">
+            <label>MONTH</label>
+          </div>
+        </div>
+
+        <!-- SHIFT -->
+        <div class="col-12 col-md-4">
+          <div class="d-flex justify-content-center gap-2">
+            <div class="btn-group w-100" role="group">
+              <button id="btnA" type="button" class="btn btn-outline-dark btn-sm active">Shift A</button>
+              <button id="btnB" type="button" class="btn btn-outline-dark btn-sm">Shift B</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <!-- controls legend -->
+    <!-- <div class="mb-2 small text-muted">Tip: Use Shift buttons to switch table data. Table is responsive — horizontally scroll on small screens.</div> -->
+
+    <!-- TABLE AREA (two tables, toggle with buttons) -->
+    <div class="tables-area">
+
+      <!-- SHIFT A TABLE -->
+      <div id="tableA" class="sheet-table-wrap">
+        <div class="table-header sticky-top">
+          <div class="d-flex align-items-center justify-content-between px-2">
+            <div class="fw-bold">A SHIFT — DEFECTS</div>
+            <div class="small text-muted">Dates 1 — 31</div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="sheet-table">
+            <thead>
+              <tr>
+                <th class="col-sno">S.No.</th>
+                <th class="col-def">DEFECT NAME</th>
+                <th class="col-last">LAST MONTH REJECTION</th>
+                <th class="col-due">DUE TO</th>
+
+                <!-- dates 1..31 -->
+                <!-- date cells are square via CSS -->
+                <th class="col-day">1</th><th class="col-day">2</th><th class="col-day">3</th><th class="col-day">4</th><th class="col-day">5</th>
+                <th class="col-day">6</th><th class="col-day">7</th><th class="col-day">8</th><th class="col-day">9</th><th class="col-day">10</th>
+                <th class="col-day">11</th><th class="col-day">12</th><th class="col-day">13</th><th class="col-day">14</th><th class="col-day">15</th>
+                <th class="col-day">16</th><th class="col-day">17</th><th class="col-day">18</th><th class="col-day">19</th><th class="col-day">20</th>
+                <th class="col-day">21</th><th class="col-day">22</th><th class="col-day">23</th><th class="col-day">24</th><th class="col-day">25</th>
+                <th class="col-day">26</th><th class="col-day">27</th><th class="col-day">28</th><th class="col-day">29</th><th class="col-day">30</th>
+                <th class="col-day">31</th>
+
+                <th class="col-total">TOTAL</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <!-- we create 12 sample defect rows for the sheet (you can add more) -->
+              <!-- each date cell is contentEditable so user can click and add numbers -->
+              <!-- S.No and defect name / due to are fixed text initially -->
+              <!-- Using data attributes helps JS later if needed -->
+              <!-- Row template -->
+  <!-- We'll generate rows using serverless JS below, but hard-coded here for offline use -->
+              <!-- Defect 1: PAINT CHIP -->
+              <tr>
+                <td rowspan="2" class="sno">1</td>
+                <td rowspan="2" class="def">PAINT CHIP</td>
+                <td class="last">12</td>
+                <td class="due">Process Child part</td>
+
+                <!-- dates 1-15 -->
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td>
+
+                <td rowspan="2" class="totalcell">0</td>
+              </tr>
+              <tr>
+                
+                <td class="last">12</td>
+                <td class="due">Process</td>
+
+                <!-- dates 16-31 -->
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+              </tr>
+
+              <!-- Defect 2: CHILD PART -->
+              <tr>
+                <td rowspan="2" class="sno">2</td>
+                <td rowspan="2" class="def">CHILD PART</td>
+                <td class="last">8</td>
+                <td class="due">Process  Child part</td>
+
+                <!-- dates 1-15 -->
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td>
+
+                <td rowspan="2" class="totalcell">0</td>
+              </tr>
+              <tr>
+                <td class="last">8</td>
+                <td class="due">Process</td>
+
+                <!-- dates 16-31 -->
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+              </tr>
+
+              <!-- add empty rows 3..12 -->
+              <script>
+                // For readability we keep HTML simple; below JS will append additional rows (3..12)
+              </script>
+
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SHIFT B TABLE (same structure, initially hidden) -->
+      <div id="tableB" class="sheet-table-wrap d-none">
+        <div class="table-header sticky-top">
+          <div class="d-flex align-items-center justify-content-between px-2">
+            <div class="fw-bold">B SHIFT — DEFECTS</div>
+            <div class="small text-muted">Dates 1 — 31</div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="sheet-table">
+            <thead>
+              <tr>
+                <th class="col-sno">S.No.</th>
+                <th class="col-def">DEFECT NAME</th>
+                <th class="col-last">LAST MONTH REJECTION</th>
+                <th class="col-due">DUE TO</th>
+
+                <!-- dates 1..31 -->
+                <th class="col-day">1</th><th class="col-day">2</th><th class="col-day">3</th><th class="col-day">4</th><th class="col-day">5</th>
+                <th class="col-day">6</th><th class="col-day">7</th><th class="col-day">8</th><th class="col-day">9</th><th class="col-day">10</th>
+                <th class="col-day">11</th><th class="col-day">12</th><th class="col-day">13</th><th class="col-day">14</th><th class="col-day">15</th>
+                <th class="col-day">16</th><th class="col-day">17</th><th class="col-day">18</th><th class="col-day">19</th><th class="col-day">20</th>
+                <th class="col-day">21</th><th class="col-day">22</th><th class="col-day">23</th><th class="col-day">24</th><th class="col-day">25</th>
+                <th class="col-day">26</th><th class="col-day">27</th><th class="col-day">28</th><th class="col-day">29</th><th class="col-day">30</th>
+                <th class="col-day">31</th>
+
+                <th class="col-total">TOTAL</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <!-- create a few blank rows for shift B -->
+              <!-- Defect 1: TOOL BREAKAGE -->
+              <tr>
+                <td rowspan="2" class="sno"></td>
+                <td rowspan="2" class="def"></td>
+                <td class="last"></td>
+                <td class="due"></td>
+
+                <!-- dates 1-15 -->
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td>
+
+         <td rowspan="2" class="totalcell">0</td>
+              </tr>
+              <tr>
+                <td class="last"></td>
+                <td class="due">Child</td>
+
+                <!-- dates 16-31 -->
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+              </tr>
+
+              <!-- more blank rows will be added by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+ 
+  </div>
+
+  <!-- ✅ JavaScript -->
+  <script>
+    const menuBtn = document.getElementById("menuBtn");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const userBtn = document.getElementById("userBtn");
+    const userDropdown = document.getElementById("userDropdown");
+
+    // ✅ Toggle sidebar
+    menuBtn.addEventListener("click", () => {
+      sidebar.classList.toggle("active");
+      overlay.classList.toggle("active");
+    });
+
+    // ✅ Close sidebar on overlay click
+    overlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      overlay.classList.remove("active");
+    });
+
+    // ✅ Toggle user dropdown
+    userBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      userDropdown.style.display = userDropdown.style.display === "block" ? "none" : "block";
+    });
+
+    // ✅ Close user dropdown when clicking outside
+    document.addEventListener("click", (e) => {
+      if (!userBtn.contains(e.target)) {
+        userDropdown.style.display = "none";
+      }
+    });
+
+    // ✅ Logout button
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+    //////////////////////////////////////////////////////////////////////////////////
+     const btnA = document.getElementById('btnA');
+    const btnB = document.getElementById('btnB');
+    const tableA = document.getElementById('tableA');
+    const tableB = document.getElementById('tableB');
+
+    btnA.addEventListener('click', ()=> {
+      btnA.classList.add('active');
+      btnB.classList.remove('active');
+      tableA.classList.remove('d-none');
+      tableB.classList.add('d-none');
+    });
+    btnB.addEventListener('click', ()=> {
+      btnB.classList.add('active');
+      btnA.classList.remove('active');
+      tableB.classList.remove('d-none');
+      tableA.classList.add('d-none');
+    });
+
+    // helper: create more rows into both tables (to reach around 12)
+    function addBlankRows(tableBodySelector, startIndex, count){
+      const tbody = document.querySelector(tableBodySelector);
+      for(let r=0;r<count;r++){
+        const idx = startIndex + r;
+        // First sub-row
+        const tr1 = document.createElement('tr');
+        tr1.innerHTML = `
+          <td rowspan="2" class="sno">${idx}</td>
+          <td rowspan="2" class="def"></td>
+          <td class="last"></td>
+          <td class="due">Process</td>
+          ${'<td contenteditable="true" class="daycell"></td>'.repeat(31)}
+          <td rowspan="2" class="totalcell">0</td>
+        `;
+        tbody.appendChild(tr1);
+        // Second sub-row
+        const tr2 = document.createElement('tr');
+        tr2.innerHTML = `
+          <td class="last"></td>
+          <td class="due">Child part</td>
+          ${'<td contenteditable="true" class="daycell"></td>'.repeat(31)}
+        `;
+        tbody.appendChild(tr2);
+      }
+    }
+
+    // create extra rows on load for both A & B if needed
+    document.addEventListener('DOMContentLoaded', ()=>{
+      // tableA: tbody is first table's tbody
+      addBlankRows('#tableA tbody', 3, 30); // rows 3..20 (you can adjust)
+      addBlankRows('#tableB tbody', 3, 19); // for shift B
+      attachCellListeners();
+      resizeDayCells(); // ensure squares on load
+    });
+
+    // auto-calc row totals when cells change
+    function attachCellListeners(){
+      const allDayCells = document.querySelectorAll('.daycell');
+      allDayCells.forEach(cell=>{
+        cell.addEventListener('input', ()=>{
+          // allow only numbers; if text entered try parse integers
+          const tr = cell.closest('tr');
+          const daycells = Array.from(tr.querySelectorAll('.daycell'));
+          let total = 0;
+          daycells.forEach(dc=>{
+            const val = dc.innerText.trim();
+            const n = parseInt(val) || 0;
+            total += n;
+          });
+          const totalTd = tr.querySelector('.totalcell');
+          if(totalTd) totalTd.innerText = total;
+        });
+      });
+    }
+
+    // optional helper buttons
+    document.getElementById('clearBtn').addEventListener('click', ()=>{
+      if(!confirm('Clear all editable day cells?')) return;
+      document.querySelectorAll('.daycell').forEach(c=> c.innerText='');
+      document.querySelectorAll('.totalcell').forEach(t=> t.innerText='0');
+    });
+    document.getElementById('fillZeros').addEventListener('click', ()=>{
+      document.querySelectorAll('.daycell').forEach(c=> { if(!c.innerText.trim()) c.innerText='0'; });
+      document.querySelectorAll('tr').forEach(tr=>{
+        const daycells = Array.from(tr.querySelectorAll('.daycell'));
+        let total = daycells.reduce((s,dc)=> s + (parseInt(dc.innerText)||0), 0);
+        const totalTd = tr.querySelector('.totalcell');
+        if(totalTd) totalTd.innerText = total;
+      });
+    });
+
+    // make daycells square by setting aspect-ratio if available; else set height equal to width
+    function resizeDayCells(){
+      const dayCells = document.querySelectorAll('.sheet-table .col-day, .sheet-table .daycell');
+      // using CSS aspect-ratio in stylesheet; fallback: set height=width for each cell
+      if(!('CSS' in window) || !('supports' in CSS || false)) return;
+      // nothing here — CSS handles aspect-ratio; keep function for future adjustments
+    }
+
+    // if window resizes, we might need to re-evaluate (kept for future fine tuning)
+    window.addEventListener('resize', ()=> {
+      // placeholder - if needed later to recalc heights
+    });
+
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+   
+  </script>
+</body>
+</html>

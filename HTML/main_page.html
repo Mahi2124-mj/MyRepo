@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard</title>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- ✅ Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #ffffff;
+      color: #f1f1f1;
+    }
+
+    /* ✅ Top Navbar */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #e53935;
+      padding: 0.75rem 1rem;
+      color: #ffffff;
+    }
+
+    .left-section {
+      display: flex;
+      align-items: center;
+    }
+
+    .left-section i {
+      font-size: 1.5rem;
+      margin-right: 15px;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .left-section h3 {
+      margin: 0;
+      font-weight: bold;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .right-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    /* ✅ Sidebar with scroll */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -280px;
+      width: 240px;
+      height: 100%;
+      background-color: #ffffff;
+      padding-top: 20px;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.3);
+      transition: left 0.3s ease;
+      z-index: 1000;
+
+      /* ✅ Make sidebar scrollable */
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #e53935 #f1f1f1;
+    }
+
+    /* ✅ Scrollbar styling for Chrome/Edge */
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background-color: #e53935;
+      border-radius: 3px;
+    }
+
+    .sidebar.active {
+      left: 0;
+    }
+
+    .sidebar img {
+      width: 150px;
+      display: block;
+      margin: 0 auto 30px auto;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 12px 20px;
+      text-decoration: none;
+      color: #000000;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+
+    .sidebar a:hover {
+      background-color: #ebb5b5;
+      color: #ff0000;
+    }
+
+    .sidebar a i {
+      margin-right: 10px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      color: #ff0000;
+      margin: 15px 0 10px 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ✅ Overlay for sidebar */
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.4);
+      z-index: 999;
+    }
+
+    .overlay.active {
+      display: block;
+    }
+
+    /* ✅ Avatar */
+    .avatar {
+      width: 40px;
+      height: 40px;
+      background-color: #f1f35e;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: black;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .avatar:hover {
+      background-color: #fdd835;
+      transform: scale(1.1);
+    }
+
+    /* ✅ User Dropdown */
+    .user-dropdown {
+      position: absolute;
+      top: 60px;
+      right: 10px;
+      background: #222;
+      color: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      padding: 10px;
+      display: none;
+      min-width: 140px;
+      z-index: 9999;
+    }
+
+    .user-dropdown p {
+      margin: 0;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .user-dropdown p:hover {
+      background-color: #ebb5b5;
+      color: red;
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        width: 80%;
+        left: -80%;
+      }
+    }
+
+    /* Footer copyright */
+    .sidebar-footer {
+      text-align: center;
+      font-size: 12px;
+      color: #666;
+      margin: 20px 0 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ✅ Header -->
+  <div class="header">
+    <div class="left-section">
+      <i class="fas fa-bars" id="menuBtn"></i>
+    </div>
+    <div class="right-section">
+      <ul class="nav justify-content-end">
+        <li class="nav-item">
+          <a class="nav-link text-white" aria-current="page" href="AllSheet.html">𝖠𝗅𝗅 𝗌𝗁𝖾𝖾𝗍𝗌</a>
+        </li>
+      </ul>
+      <div class="avatar" id="userBtn">
+        <i class="fas fa-user-tie" alt="user"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <img src="https://toyota.sparrowios.com/Images/Logo.png" alt="Toyota Boshoku">
+
+    <a href="DashboardNav.html"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
+    <a href="AllSheet.html"><i class="fa-solid fa-calendar-days"></i> All Sheets</a>
+
+    <div class="section-title">Checklist</div>
+    <a href="TrackRecordSheet.html"><i class="fa-solid fa-clipboard-list"></i> Track Record Sheet</a>
+    <a href="4M change Sheet.html"><i class="fa-solid fa-shuffle"></i> 4M Change Control Sheet</a>
+    <a href="PokeSheet.html"><i class="fa-solid fa-plug"></i> Poka Yoke</a>
+    <a href="./DefectRecording.html"><i class="fa-solid fa-triangle-exclamation"></i> Defect Recording Sheet</a>
+    <a href="./OperatorStatusVisual.html"><i class="fa-solid fa-user-gear"></i> Operator Status Visualization</a>
+    <a href="./ProductActualPlan.htmls"><i class="fa-solid fa-chart-bar"></i> Production Plan vs Actual</a>
+    <a href="./HourlyProductionSheet.html"><i class="fa-solid fa-chart-line"></i> Hourly Production Sheet</a>
+    <a href="./InProcessSheet.html"><i class="fa-solid fa-arrows-alt"></i> In-Process Sheet</a>
+    <a href="./SafetyChart.html"><i class="fa-solid fa-shield-halved"></i> Annual Safety Chart</a>
+    <a href="./Qchart.html"><i class="fa-solid fa-chart-pie"></i> Q Chart</a>
+
+    <div class="sidebar-footer">© 2025 Sparrow Risk Management Pvt. Ltd.</div>
+  </div>
+
+  <!-- ✅ User Dropdown -->
+  <div class="user-dropdown" id="userDropdown">
+    <p>Profile</p>
+    <p>Settings</p>
+    <p id="logoutBtn">Logout</p>
+  </div>
+
+  <!-- ✅ JavaScript -->
+  <script>
+    const menuBtn = document.getElementById("menuBtn");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const userBtn = document.getElementById("userBtn");
+    const userDropdown = document.getElementById("userDropdown");
+
+    // ✅ Toggle sidebar
+    menuBtn.addEventListener("click", () => {
+      sidebar.classList.toggle("active");
+      overlay.classList.toggle("active");
+    });
+
+    // ✅ Close sidebar on overlay click
+    overlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      overlay.classList.remove("active");
+    });
+
+    // ✅ Toggle user dropdown
+    userBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      userDropdown.style.display = userDropdown.style.display === "block" ? "none" : "block";
+    });
+
+    // ✅ Close user dropdown when clicking outside
+    document.addEventListener("click", (e) => {
+      if (!userBtn.contains(e.target)) {
+        userDropdown.style.display = "none";
+      }
+    });
+
+    // ✅ Logout button
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

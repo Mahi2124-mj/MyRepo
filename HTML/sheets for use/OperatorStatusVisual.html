@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Operator Status Visualization Sheet</title>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    /* ===== HEADER & SIDEBAR ===== */
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #ffffff;
+      color: #000;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #e53935;
+      padding: 0.75rem 1rem;
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .left-section {
+      display: flex;
+      align-items: center;
+    }
+
+    .left-section i {
+      font-size: 1.5rem;
+      margin-right: 15px;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .left-section h3 {
+      margin: 0;
+      font-weight: bold;
+      font-size: 1.25rem;
+      color: #fff;
+    }
+
+    .right-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+       position: fixed;
+      top: 0;
+      left: -280px;
+      width: 240px;
+      height: 100%;
+      background-color: #ffffff;
+      padding-top: 20px;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.3);
+      transition: left 0.3s ease;
+      z-index: 1050;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #e53935 #f1f1f1;
+    }
+
+    .sidebar.active { left: 0; }
+
+    .sidebar img {
+      width: 150px;
+      display: block;
+      margin: 20px auto 30px;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 12px 20px;
+      color: #000;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .sidebar a:hover {
+      background-color: #fbd0d0;
+      color: #e53935;
+    }
+
+    .section-title {
+      font-size: 14px;
+      color: #e53935;
+      margin: 10px 0 5px 20px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 900;
+    }
+
+    .overlay.active { display: block; }
+
+    /* Avatar & Dropdown */
+    .avatar {
+      width: 40px; height: 40px;
+      background-color: #f1f35e;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: black;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .avatar:hover { background-color: #fdd835; transform: scale(1.1); }
+
+    .user-dropdown {
+      position: absolute;
+      top: 60px; right: 10px;
+      background: #222;
+      color: #fff;
+      border-radius: 8px;
+      padding: 8px 0;
+      display: none;
+      min-width: 140px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      z-index: 2000;
+    }
+    .user-dropdown p {
+      margin: 0;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .user-dropdown p:hover {
+      background-color: #ebb5b5;
+      color: #e53935;
+    }
+
+    .sidebar-footer {
+      text-align: center;
+      font-size: 12px;
+      color: #777;
+      margin: 20px 0;
+    }
+
+    /* ===== SHEET STYLES ===== */
+    :root {
+      --accent: #0d6efd;
+      --cell-border: #222;
+      --light: #f6f7fb;
+    }
+
+    .sheet-wrap {
+      max-width: 1400px;
+      margin: 20px auto;
+      background: rgb(255, 255, 255);
+      border: 6px solid #fff;
+      padding: 10px 14px;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo img { width: 110px; }
+
+    .title { flex: 1; text-align: center; }
+    .title h1 { margin: 0; font-size: 26px; }
+    .title small { display: block; color: #222; font-weight: 600; }
+
+    .meta {
+      min-width: 220px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .legend {
+      border-top: 3px solid #222;
+      border-bottom: 1px solid #222;
+      padding: 8px 6px;
+      margin: 10px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .legend .item { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .dot { width: 18px; height: 18px; border-radius: 50%; display: inline-block; }
+    .sym { display: inline-block; width: 18px; height: 18px; text-align: center; line-height: 18px; border: 1px solid #111; border-radius: 3px; font-weight: 800; }
+
+    .table-container {
+      overflow-x: auto;
+      border: 2px solid #111;
+      padding: 6px;
+      background: white;
+    }
+
+    table.sheet {
+      border-collapse: collapse;
+      min-width: 1200px;
+      width: 100%;
+    }
+
+    table.sheet th, table.sheet td {
+      border: 1px solid var(--cell-border);
+      padding: 6px 8px;
+      text-align: center;
+      white-space: nowrap;
+      vertical-align: middle;
+      min-width: 56px;
+      font-size: 13px;
+    }
+
+    td[contenteditable]:focus { background: #eef7ff; }
+
+    /* Defect Table */
+    .defect-table-container {
+      margin-top: 25px;
+      border: 2px solid #000;
+      background: #fff;
+      padding: 10px;
+      overflow-x: auto;
+    }
+
+    table.defect-table {
+      border-collapse: collapse;
+      min-width: 1600px;
+      width: 100%;
+    }
+
+    .defect-table th, .defect-table td {
+      border: 1px solid #000;
+      text-align: center;
+      padding: 6px;
+      min-width: 50px;
+      vertical-align: middle;
+      font-size: 13px;
+    }
+
+    .defect-table th:first-child,
+    .defect-table td:first-child {
+      min-width: 400px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .defect-table td[contenteditable]:focus {
+      background: #e8f1ff;
+      outline: 2px solid #000;
+    }
+
+    @media (max-width: 900px) {
+      .title h1 { font-size: 20px; }
+      .logo img { width: 90px; }
+      table.sheet, table.defect-table { min-width: 1000px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="left-section">
+      <i class="fas fa-bars" id="menuBtn"></i>
+      <h3>Operator Status Visualization Sheet</h3>
+    </div>
+    <div class="right-section">
+      <div class="avatar" id="userBtn">
+        <i class="fas fa-user-tie"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <img src="https://toyota.sparrowios.com/Images/Logo.png" alt="Toyota Boshoku">
+    <a href="DashboardNav.html"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
+    <a href="AllSheet.html"><i class="fa-solid fa-calendar-days"></i> All Sheets</a>
+
+    <div class="section-title">Checklist</div>
+    <a href="TrackRecordSheet.html"><i class="fa-solid fa-clipboard-list"></i> Track Record Sheet</a>
+    <a href="4M change Sheet.html"><i class="fa-solid fa-shuffle"></i> 4M Change Control Sheet</a>
+    <a href="PokeSheet.html"><i class="fa-solid fa-plug"></i> Poka Yoke</a>
+    <a href="DefectRecording.html"><i class="fa-solid fa-triangle-exclamation"></i> Defect Recording Sheet</a>
+    <a href="OperatorStatusVisual.html"><i class="fa-solid fa-user-gear"></i> Operator Status Visualization</a>
+    <a href="ProductActualPlan.html"><i class="fa-solid fa-chart-bar"></i> Production Plan vs Actual</a>
+    <a href="HourlyProductionSheet.html"><i class="fa-solid fa-chart-line"></i> Hourly Production Sheet</a>
+    <a href="InProcessSheet.html"><i class="fa-solid fa-arrows-alt"></i> In-Process Sheet</a>
+    <a href="SafetyChart.html"><i class="fa-solid fa-shield-halved"></i> Annual Safety Chart</a>
+    <a href="Qchart.html"><i class="fa-solid fa-chart-pie"></i> Q Chart</a>
+
+    <div class="sidebar-footer">© 2025 Sparrow Risk Management Pvt. Ltd.</div>
+  </div>
+
+  <!-- USER DROPDOWN -->
+  <div class="user-dropdown" id="userDropdown">
+    <p>Profile</p>
+    <p>Settings</p>
+    <p id="logoutBtn">Logout</p>
+  </div>
+
+  <!-- ===== SHEET CONTENT ===== -->
+  <div class="sheet-wrap shadow-sm">
+    <div class="top-row mb-2">
+     
+<!-- 
+      <div class="title">
+        <h1>TOYOTA BOSHOKU DEVICE INDIA PVT. LTD.</h1>
+        <small>VISUALIZATION SHEET OF OPERATOR STATUS</small>
+      </div> -->
+
+      <div class="meta">
+        <div>
+          <label class="small">MONTH</label><br>
+          <input id="month" type="month">
+        </div>
+        <div>
+          <label class="small">LINE</label><br>
+          <select id="line" class="form-select form-select-sm border-primary" style="min-width:120px;">
+            <option value="">Select</option>
+            <option>YHB</option>
+            <option>YNC</option>
+            <option>YFG</option>
+            <option>Y17</option>
+            <option>YCA</option>
+            <option>YSD</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div style="flex:1;color:#333;font-weight:700">[ STATUS ]</div>
+      <div class="item"><span class="dot" style="background:#111"></span> : FIRST DAY</div>
+      <div class="item"><span class="sym">□</span> : TRAINING DONE</div>
+      <div class="item"><span class="sym">○</span> : AFTER TRAINING DONE (2 DAYS)</div>
+      <div class="item"><span class="sym">△</span> : VACATION</div>
+      <div class="item"><span class="sym">×</span> : LEFT</div>
+      <div class="item"><span class="sym">▲</span> : VACATION WITHOUT INFORMATION</div>
+    </div>
+
+    <!-- Main Operator Table -->
+    <div class="table-container mb-3">
+      <table id="operatorSheet" class="sheet">
+        <thead id="sheetHead"></thead>
+        <tbody id="sheetBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Defect Table -->
+    <div class="defect-table-container">
+      <table class="defect-table" id="defectTable">
+        <thead>
+          <tr id="defectHead">
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="defectBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    /* Sidebar toggle */
+    const menuBtn = document.getElementById("menuBtn");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const userBtn = document.getElementById("userBtn");
+    const userDropdown = document.getElementById("userDropdown");
+
+    menuBtn.addEventListener("click", () => {
+      sidebar.classList.toggle("active");
+      overlay.classList.toggle("active");
+    });
+
+    overlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      overlay.classList.remove("active");
+    });
+
+    userBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      userDropdown.style.display = userDropdown.style.display === "block" ? "none" : "block";
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!userBtn.contains(e.target)) userDropdown.style.display = "none";
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+
+    /* Build Operator & Defect Tables */
+    const DAYS = 31;
+    const DEFAULT_ROWS = 14;
+    const head = document.getElementById("sheetHead");
+    const body = document.getElementById("sheetBody");
+
+    function buildHeader() {
+      const tr = document.createElement("tr");
+      const headers = ["S.NO", "EMP. CODE", "NAME", "PROCESS (STANDARD WORK)", "START DAY"];
+      headers.forEach(h => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        tr.appendChild(th);
+      });
+      for (let d = 1; d <= DAYS; d++) {
+        const th = document.createElement("th");
+        th.textContent = d;
+        tr.appendChild(th);
+      }
+      head.appendChild(tr);
+    }
+
+    function createRow(index) {
+      const tr = document.createElement("tr");
+      const tdNo = document.createElement("td");
+      tdNo.textContent = index;
+      tr.appendChild(tdNo);
+
+      ["emp", "name", "process", "start"].forEach(() => {
+        const td = document.createElement("td");
+        td.contentEditable = "true";
+        tr.appendChild(td);
+      });
+
+      for (let d = 1; d <= DAYS; d++) {
+        const td = document.createElement("td");
+        td.contentEditable = "true";
+        tr.appendChild(td);
+      }
+      return tr;
+    }
+
+    function populateRows(n) {
+      body.innerHTML = "";
+      for (let i = 1; i <= n; i++) body.appendChild(createRow(i));
+    }
+
+    buildHeader();
+    populateRows(DEFAULT_ROWS);
+
+    // Build Defect Table
+    const defectHead = document.getElementById("defectHead");
+    const defectBody = document.getElementById("defectBody");
+
+    for (let i = 1; i <= DAYS; i++) {
+      const th = document.createElement("th");
+      th.textContent = i;
+      defectHead.appendChild(th);
+    }
+
+    const defectStatements = [
+      "DEPLOYED ALL OPERATOR AS PER SKILL MATRIX (YES ✓ / NO ✗ / FOR MULTI SKILL □)",
+      "4M CHANGE CONTROL SHEET UPDATED YES OR NO (IF ✗ OR □)",
+      "NAME / SIGNATURE OF SUPERVISOR (DAILY)",
+      "NAME / SIGN OF MANAGER (WEEKLY)"
+    ];
+
+    defectStatements.forEach(statement => {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.textContent = statement;
+      td.contentEditable = "true";
+      tr.appendChild(td);
+      for (let d = 1; d <= DAYS; d++) {
+        const tdd = document.createElement("td");
+        tdd.contentEditable = "true";
+        tr.appendChild(tdd);
+      }
+      defectBody.appendChild(tr);
+    });
+  </script>
+</body>
+</html>

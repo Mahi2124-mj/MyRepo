@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toyota Boshoku — Login</title>
+
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(to right, #ffb3a7, #e7e4e3);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-container {
+      background: #fff;
+      border-radius: 25px;
+      overflow: hidden;
+      box-shadow: 0px 5px 40px rgba(255, 187, 147, 0.6);
+      max-width: 1100px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .left {
+      background: linear-gradient(to right, #ffb3a7, #f77f6c);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: 1 1 50%;
+      min-width: 300px;
+      padding: 2rem;
+    }
+
+    .left img {
+      width: 80%;
+      max-width: 350px;
+    }
+
+    .right {
+      flex: 1 1 50%;
+      min-width: 320px;
+      padding: 3rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .right h1 {
+      color: #f51a01;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+
+    .right h3 {
+      color: #333;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    /* Input Fields */
+    .input-group {
+      position: relative;
+      width: 85%;
+      margin-bottom: 20px;
+    }
+
+    .input-group i.fa-envelope,
+    .input-group i.fa-key {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: rgb(245, 56, 56);
+      font-size: 16px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 14px 45px 8px 38px; /* padding adjusted for icon inside */
+      border: 2px solid #ff0000;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    .input-group input:focus {
+      border-color: red;
+      box-shadow: 0 0 5px rgba(255, 0, 0, 0.3);
+    }
+
+    .input-group label {
+      position: absolute;
+      top: 12px;
+      left: 38px;
+      color: #777;
+      font-size: 14px;
+      pointer-events: none;
+      transition: 0.2s ease;
+      background: #fff;
+      padding: 0 4px;
+    }
+
+    .input-group input:focus + label,
+    .input-group input:not(:placeholder-shown) + label {
+      top: -8px;
+      left: 30px;
+      font-size: 12px;
+      color: #000;
+    }
+
+    /* Eye icon INSIDE password box */
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0;
+    }
+
+    .toggle-password:hover {
+      color: #ff0000;
+    }
+
+    .login-btn {
+      width: 85%;
+      padding: 10px;
+      background: #f51a01;
+      border: 2px solid rgb(255, 0, 0);
+      color: white;
+      font-size: 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 3px;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .login-btn:hover {
+      background: #e43d2f;
+      transform: scale(1.02);
+    }
+
+    .popup-alert {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #f0f0f0;
+      color: #000;
+      padding: 12px 18px;
+      border-radius: 6px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .login-container {
+        flex-direction: column;
+        max-width: 95%;
+      }
+      .input-group {
+        width: 100%;
+      }
+      .login-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-container">
+    <!-- Left Section -->
+    <div class="left">
+      <img src="https://toyota.sparrowios.com/Images/Logo.png" alt="Toyota Boshoku Logo">
+    </div>
+
+    <!-- Right Section -->
+    <div class="right">
+      <h1>Welcome Back!</h1>
+      <h4>Sign in to continue to your account</h4>
+
+      <form id="login-form" autocomplete="on">
+        <div class="input-group">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="text" id="username" name="username" placeholder=" " autocomplete="username" required>
+          <label for="username">Username</label>
+        </div>
+
+        <div class="input-group">
+          <i class="fa-solid fa-key"></i>
+          <input type="text" id="password" name="password" placeholder=" " autocomplete="current-password" required>
+          <label for="password">Password</label>
+          <button type="button" class="toggle-password" onclick="togglePassword()">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+        <button type="submit" class="login-btn">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Popup -->
+  <div class="popup-alert" id="popup-alert"></div>
+
+  <!-- Script -->
+  <script>
+    function togglePassword() {
+      const passField = document.getElementById("password");
+      const icon = document.querySelector(".toggle-password i");
+      if (passField.type === "password") {
+        passField.type = "text";
+        icon.classList.replace("fa-eye", "fa-eye-slash");
+      } else {
+        passField.type = "password";
+        icon.classList.replace("fa-eye-slash", "fa-eye");
+      }
+    }
+
+    function showPopup(message) {
+      const popup = document.getElementById("popup-alert");
+      popup.textContent = message;
+      popup.style.display = "block";
+      setTimeout(() => popup.style.display = "none", 3000);
+    }
+
+    document.getElementById("login-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      if (!username || !password) {
+        showPopup("Please enter both username and password.");
+        return;
+      }
+
+      if (username === "admin" && password === "1234") {
+        sessionStorage.setItem("loggedIn", "true");
+        sessionStorage.setItem("username", username);
+        window.location.href = "main_page.html";
+      } else {
+        showPopup("Invalid username or password.");
+      }
+    });
+  </script>
+</body>
+</html>

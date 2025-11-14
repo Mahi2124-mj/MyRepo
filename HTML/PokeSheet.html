@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard</title>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- ✅ Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #ffffff;
+      color: #f1f1f1;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #e53935;
+      padding: 0.75rem 1rem;
+      color: #ffffff;
+    }
+
+    .left-section {
+      display: flex;
+      align-items: center;
+    }
+
+    .left-section i {
+      font-size: 1.5rem;
+      margin-right: 15px;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .left-section h3 {
+      margin: 0;
+      font-weight: bold;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .right-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    /* ✅ Sidebar with scroll */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -280px;
+      width: 240px;
+      height: 100%;
+      background-color: #ffffff;
+      padding-top: 20px;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, 0.3);
+      transition: left 0.3s ease;
+      z-index: 1000;
+
+      /* ✅ Make sidebar scrollable */
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #e53935 #f1f1f1;
+    }
+
+    /* ✅ Scrollbar styling for Chrome/Edge */
+    .sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+      background-color: #e53935;
+      border-radius: 3px;
+    }
+
+    .sidebar.active {
+      left: 0;
+    }
+
+    .sidebar img {
+      width: 150px;
+      display: block;
+      margin: 0 auto 30px auto;
+    }
+
+    .sidebar a {
+      display: block;
+      padding: 12px 20px;
+      text-decoration: none;
+      color: #000000;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+
+    .sidebar a:hover {
+      background-color: #ebb5b5;
+      color: #ff0000;
+    }
+
+    .sidebar a i {
+      margin-right: 10px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      color: #ff0000;
+      margin: 15px 0 10px 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ✅ Overlay for sidebar */
+    .overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.4);
+      z-index: 999;
+    }
+
+    .overlay.active {
+      display: block;
+    }
+
+    /* ✅ Avatar */
+    .avatar {
+      width: 40px;
+      height: 40px;
+      background-color: #f1f35e;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: black;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .avatar:hover {
+      background-color: #fdd835;
+      transform: scale(1.1);
+    }
+
+    /* ✅ User Dropdown */
+    .user-dropdown {
+      position: absolute;
+      top: 60px;
+      right: 10px;
+      background: #222;
+      color: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      padding: 10px;
+      display: none;
+      min-width: 140px;
+      z-index: 9999;
+    }
+
+    .user-dropdown p {
+      margin: 0;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .user-dropdown p:hover {
+      background-color: #ebb5b5;
+      color: red;
+    }
+
+    @media (max-width: 700px) {
+      .sidebar {
+        width: 80%;
+        left: -80%;
+      }
+    }
+
+    /* Footer copyright */
+    .sidebar-footer {
+      text-align: center;
+      font-size: 12px;
+      color: #666;
+      margin: 20px 0 10px;
+    }
+
+     .form-section label {
+      font-weight: 500;
+      color:black;
+    }
+
+    .btn-custom {
+      background-color: #d32f2f;
+      color: white;
+      border: none;
+    }
+
+    .btn-custom:hover {
+      background-color: #b71c1c;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #f2f2f2;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    tr:hover {
+      background-color: #ffe5e5;
+    }
+
+    @media (max-width: 768px) {
+      .form-section .form-control {
+        margin-bottom: 10px;
+      }
+
+      table {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ✅ Header -->
+  <div class="header">
+    <div class="left-section">
+      <i class="fas fa-bars" id="menuBtn"></i>
+         <h4 id="pageTitle  header">Poke Sheet </h4>
+    </div>
+ 
+    <div class="right-section">
+      <div class="avatar" id="userBtn">
+        <i class="fas fa-user-tie" alt="user"></i>
+      </div>
+    </div>
+  </div>
+    <!-- <div class="right-section">
+      <ul class="nav justify-content-end">
+        <li class="nav-item">
+          <a class="nav-link text-white" aria-current="page" href="AllSheet.html">𝖠𝗅𝗅 𝗌𝗁𝖾𝖾𝗍𝗌</a>
+        </li>
+      </ul>
+      <div class="avatar" id="userBtn">
+        <i class="fas fa-user-tie" alt="user"></i>
+      </div>
+    </div> -->
+  </div>
+
+  <!-- ✅ Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <img src="https://toyota.sparrowios.com/Images/Logo.png" alt="Toyota Boshoku">
+
+    <a href="DashboardNav.html"><i class="fa-solid fa-table-columns"></i> Dashboard</a>
+    <a href="AllSheet.html"><i class="fa-solid fa-calendar-days"></i> All Sheets</a>
+
+    <div class="section-title">Checklist</div>
+    <a href="TrackRecordSheet.html"><i class="fa-solid fa-clipboard-list"></i> Track Record Sheet</a>
+    <a href="4M change Sheet.html"><i class="fa-solid fa-shuffle"></i> 4M Change Control Sheet</a>
+    <a href="PokeSheet.html"><i class="fa-solid fa-plug"></i> Poka Yoke</a>
+    <a href="./DefectRecording.html"><i class="fa-solid fa-triangle-exclamation"></i> Defect Recording Sheet</a>
+    <a href="./OperatorStatusVisual.html"><i class="fa-solid fa-user-gear"></i> Operator Status Visualization</a>
+    <a href="./ProductActualPlan.html"><i class="fa-solid fa-chart-bar"></i> Production Plan vs Actual</a>
+    <a href="./HourlyProductionSheet.html"><i class="fa-solid fa-chart-line"></i> Hourly Production Sheet</a>
+    <a href="./InProcessSheet.html"><i class="fa-solid fa-arrows-alt"></i> In-Process Sheet</a>
+    <a href="./SafetyChart.html"><i class="fa-solid fa-shield-halved"></i> Annual Safety Chart</a>
+    <a href="./Qchart.html"><i class="fa-solid fa-chart-pie"></i> Q Chart</a>
+
+    <div class="sidebar-footer">© 2025 Sparrow Risk Management Pvt. Ltd.</div>
+  </div>
+
+  <!-- ✅ User Dropdown -->
+  <div class="user-dropdown" id="userDropdown">
+    <p>Profile</p>
+    <p>Settings</p>
+    <p id="logoutBtn">Logout</p>
+  </div>
+  <div class="container mt-4">
+     <div class="row g-3">
+      <div class="col-md-3">
+        <label for="template" class="form-label text-dark fw-bold">Poka Yoke Template</label>
+        <select id="template" class="form-select">
+          <option value="">Select</option>
+          <option value="4 way inner">4 WAY INR</option>
+          <option value="4 way outer">4 WAY OTR</option>
+          <option value="6 way inner">6 WAY INR</option>
+          <option value="6 way outer">6 WAY OTR</option>
+           <option value="6 way inner yfg">6 WAY INR YFG LINE</option>
+          <option value="6 way outer yfg">6 WAY OTR YFG LINE</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label for="model" class="form-label text-dark fw-bold">Model</label>
+        <select id="model" class="form-select">
+          <option value="">Select</option>
+            <option value="line1">Line 1</option>
+          <option value="Line2">Line 2</option>
+          <option value="Line3">Line 3</option>
+          <option value="Line4">Line 4</option>
+          <option value="Line5">Line 5</option>
+          <option value="Line6">Line 6</option>
+         <option value="Line7">Line 7</option>
+          <option value="Line8">Line 8</option>
+        </select>
+      </div>
+    </div>
+    <!-- Form Section -->
+    <!-- <div class="row g-3 form-section">
+      <div class="col-md-2 col-sm-6">
+        <label for="template" class="form-label">Poka Yoke Template</label>
+        <select id="template" class="form-select">
+               <option value="">Select</option>
+          <option value="">6 way outer</option>
+          <option value="">4 way outer</option>
+            <option value="">6 way inner</option>
+              <option value="">4 way inner</option>
+          
+        </select>
+      </div>
+
+      <div class="col-md-2 col-sm-6">
+        <label for="shift" class="form-label">Shift</label>
+        <select id="shift" class="form-select">
+               <option value="">Select</option>
+          <option value="">A</option>
+          <option value="">B</option>
+        </select>
+      </div>
+
+      <div class="col-md-2 col-sm-6">
+        <label for="model" class="form-label">Model</label>
+        <select id="model" class="form-select">
+          <option value="">Select</option>
+          <option value="">YSD/YRC</option>
+            <option value="">YXA</option>
+              <option value="">YTA/YTB</option>
+                <option value="">YFG</option>
+        </select>
+      </div>
+
+      <div class="col-md-2 col-sm-6">
+        <label for="part" class="form-label">Part</label>
+        <select id="part" class="form-select">
+               <option value="">Select</option>
+          <option value="">RH</option>
+          <option value="">LH</option>
+        </select>
+      </div>
+
+      <div class="col-md-2 col-sm-6">
+        <label for="fromDate" class="form-label"> Date</label>
+        <input type="date" id="fromDate" class="form-control">
+      </div>
+
+   
+    </div> -->
+
+    <!-- Buttons -->
+    <div class="mt-4 mb-3 d-flex flex-wrap gap-2">
+       <div class="mt-4 mb-3">
+      <button id="openSheetBtn" class="btn btn-custom">
+        <i class="fas fa-search"></i> Search & Open Sheet
+      </button>
+    </div>
+      <!-- <a href="c:/Users/Administrator/Desktop/Production Dashboard Project/Poka Yoke Sheet 2025-08-12.pdf" target="_blank" class="btn btn-custom">
+        <i class="fas fa-file-pdf"></i> Open PDF
+      </a>
+
+      <button onclick="alert('Download PDF')" class="btn btn-custom">
+        <i class="fas fa-download"></i> Download PDF
+      </button>
+
+      <button onclick="alert('Delete Record')" class="btn btn-custom">
+        <i class="fas fa-trash"></i> Delete Record
+      </button>
+
+      <button onclick="alert('Search')" class="btn btn-custom">
+        <i class="fas fa-search"></i> Search
+      </button> -->
+    </div>
+
+    <!-- Table -->
+    <!-- <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Poka Yoke No.</th>
+            <th>Poka Yoke</th>
+            <th>Type</th>
+            <th>Checking Method</th>
+            <th>Process No.</th>
+            <th>Machine/Fixture</th>
+            <th>Category</th>
+            <th>Frequency</th>
+            <th>Response</th>
+            <th>Remarks</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="10" style="height: 50px;"></td></tr>
+          <tr><td colspan="10" style="height: 50px;"></td></tr>
+          <tr><td colspan="10" style="height: 50px;"></td></tr>
+        </tbody>
+      </table>
+    </div> -->
+  </div>
+  <!-- ✅ JavaScript -->
+  <script>
+    const menuBtn = document.getElementById("menuBtn");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+    const userBtn = document.getElementById("userBtn");
+    const userDropdown = document.getElementById("userDropdown");
+
+    // ✅ Toggle sidebar
+    menuBtn.addEventListener("click", () => {
+      sidebar.classList.toggle("active");
+      overlay.classList.toggle("active");
+    });
+
+    // ✅ Close sidebar on overlay click
+    overlay.addEventListener("click", () => {
+      sidebar.classList.remove("active");
+      overlay.classList.remove("active");
+    });
+
+    // ✅ Toggle user dropdown
+    userBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      userDropdown.style.display = userDropdown.style.display === "block" ? "none" : "block";
+    });
+document.addEventListener("click", (e) => {
+      if (!userBtn.contains(e.target)) userDropdown.style.display = "none";
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+
+    // ✅ Filter model list based on template
+    const templateSelect = document.getElementById("template");
+    const modelSelect = document.getElementById("model");
+
+    templateSelect.addEventListener("change", () => {
+      const selected = templateSelect.value.toLowerCase();
+      const allOptions = modelSelect.querySelectorAll("option");
+
+      // Show all by default
+      allOptions.forEach(opt => opt.style.display = "block");
+
+      // If YFG line selected → only show Line1
+      if (selected.includes("yfg")) {
+        allOptions.forEach(opt => {
+          if (opt.value !== "" && opt.value !== "line1") {
+            opt.style.display = "none";
+          }
+        });
+        modelSelect.value = "line1";
+      } else {
+        modelSelect.value = "";
+      }
+    });
+
+    // ✅ Open sheet in a new browser tab
+    document.getElementById("openSheetBtn").addEventListener("click", function() {
+      const template = document.getElementById("template").value.trim().toLowerCase();
+      const model = document.getElementById("model").value.trim().toLowerCase();
+
+      if (!template || !model) {
+        alert("⚠️ Please select both Template and Model first.");
+        return;
+      }
+
+      const fileMap = {
+
+        "4 way inner-line2":"./PokeYoke Sheet/4 way inr/4wayINRLine2.html",
+        "4 way inner-line3":"./PokeYoke Sheet/4 way inr/4wayINRLine3.html",
+        "4 way inner-line4":"./PokeYoke Sheet/4 way inr/4wayINRLine4.html",
+        "4 way inner-line5":"./PokeYoke Sheet/4 way inr/4wayINRLine5.html",
+        "4 way inner-line6":"./PokeYoke Sheet/4 way inr/4wayINRLine6.html",
+        "4 way inner-line7":"./PokeYoke Sheet/4 way inr/4wayINRLine7.html",
+        "4 way inner-line8":"./PokeYoke Sheet/4 way inr/4wayINRLine8.html",
+            "4 way outer-line2":"./PokeYoke Sheet/4 way otr/4wayOTRLine2.html",
+            "4 way outer-line3":"./PokeYoke Sheet/4 way otr/4wayOTRLine3.html",
+            "4 way outer-line4":"./PokeYoke Sheet/4 way otr/4wayOTRLine4.html",
+            "4 way outer-line5":"./PokeYoke Sheet/4 way otr/4wayOTRLine5.html",
+              "4 way outer-line6":"./PokeYoke Sheet/4 way otr/4wayOTRLine6.html",
+              "4 way outer-line7":"./PokeYoke Sheet/4 way otr/4wayOTRLine7.html",
+                "4 way outer-line8":"./PokeYoke Sheet/4 way otr/4wayOTRLine8.html",
+                  "4 way inner-line2":"./PokeYoke Sheet/4 way inr/4wayINRLine2.html",
+        "6 way inner-line2":"./PokeYoke Sheet/6 way inr/6wayINRLine2.html",
+        "6 way inner-line3":"./PokeYoke Sheet/6 way inr/6wayINRLine3.html",
+        "6 way inner-line4":"./PokeYoke Sheet/6 way inr/6wayINRLine4.html",
+        "6 way inner-line5":"./PokeYoke Sheet/6 way inr/6wayINRLine5.html",
+        "6 way inner-line6":"./PokeYoke Sheet/6 way inr/6wayINRLine6.html",
+        "6 way inner-line7":"./PokeYoke Sheet/6 way inr/6wayINRLine7.html",
+        "6 way inner-line8":"./PokeYoke Sheet/6 way inr/6wayINRLine8.html",
+        "6 way outer-line2":"./PokeYoke Sheet/6 way otr/6wayOTRLine2.html",
+        "6 way outer-line3":"./PokeYoke Sheet/6 way otr/6wayOTRLine3.html",
+        "6 way outer-line4":"./PokeYoke Sheet/6 way otr/6wayOTRLine4.html",
+        "6 way outer-line5":"./PokeYoke Sheet/6 way otr/6wayOTRLine5.html",
+        "6 way outer-line6":"./PokeYoke Sheet/6 way otr/6wayOTRLine6.html",
+        "6 way outer-line7":"./PokeYoke Sheet/6 way otr/6wayOTRLine7.html",
+        "6 way outer-line8":"./PokeYoke Sheet/6 way otr/6wayOTRLine8.html",
+        "6 way inner yfg-line1":"./PokeYoke Sheet/6 way INR Line no1 YFG Line/6wayINRLineNo_1YFGLINE.html",
+        "6 way outer yfg-line1":"./PokeYoke Sheet/6 way OTR Line no1 YFG Line/6wayOTRLineNo_1YFGLINE.html",
+
+
+      };
+
+      const key = `${template}-${model}`;
+      if (fileMap[key]) {
+        window.open(fileMap[key], "_blank"); // ✅ Opens in new tab
+      } else {
+        alert("❌ No sheet found for selected combination!");
+      }
+    });
+    // ✅ Close user dropdown when clicking outside
+    document.addEventListener("click", (e) => {
+      if (!userBtn.contains(e.target)) {
+        userDropdown.style.display = "none";
+      }
+    });
+
+    // ✅ Logout button
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
+<!-- <!-- <div id="pokaTableContainer" style="display:none;">
+      <h5 class="text-danger mt-4">LINE NO. 7 – Poka Yoke List</h5>
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>S.No</th>
+              <th>Poka Yoke No.</th>
+              <th>Poka Yoke Name</th>
+              <th>Type (P/D)</th>
+              <th>Checking Method</th>
+              <th>Process No.</th>
+              <th>Machine / Fixture</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>TBDI-PE-PY-2001</td><td>Poka-Yoke for detect upper rail sub assy, handle support & spring support miss</td><td>P</td><td>By Dummy trial</td><td>150</td><td>UPPR RAIL, HANDLE SUPPORT & SPRING SUPPORT GREASING M/C</td></tr>
+            <tr><td>2</td><td>TBDI-PE-PY-2006</td><td>Poka-Yoke for detect inr/outr sub assy mixing</td><td>P</td><td>By Reference sample</td><td>150</td><td>UPPR RAIL, HANDLE SUPPORT & SPRING SUPPORT GREASING M/C</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div> -->

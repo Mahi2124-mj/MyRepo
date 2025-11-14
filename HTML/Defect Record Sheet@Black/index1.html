@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Defect Recording Sheet</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", Arial, sans-serif;
+      background-color: #f5f7fa;
+    }
+
+    .container {
+      border: 4px solid #003399;
+      margin: 20px;
+      background: white;
+      padding: 15px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #003399;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      text-align: center;
+      flex: 1;
+    }
+
+    .title h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .title h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 3px 0 0;
+    }
+
+    .inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 200px;
+    }
+
+    .inputs label {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .inputs input {
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-size: 14px;
+      width: 180px;
+    }
+
+    .shift-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0 15px;
+    }
+
+    .shift-toggle button {
+      background-color: #d9d9d9;
+      border: 2px solid #003399;
+      color: #003399;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .shift-toggle button.active {
+      background-color: #003399;
+      color: white;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      border: 2px solid #003399;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 2000px;
+      min-width: 100%;
+      text-align: center;
+    }
+
+    th, td {
+      border: 1px solid #000;
+      padding: 4px;
+      font-size: 13px;
+      min-width: 60px;
+    }
+
+    th {
+      background: #f0f0f0;
+      font-weight: 600;
+    }
+
+    td[contenteditable="true"]:focus {
+      outline: 2px solid #003399;
+      background-color: #e8f0ff;
+    }
+
+    @media (max-width: 768px) {
+      .inputs {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .inputs input {
+        width: 140px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+        <h1>TOYOTA BOSHOKU DEVICE INDIA PVT. LTD.</h1>
+        <h2>DEFECT RECORDING SHEET</h2>
+      </div>
+      <div class="inputs">
+        <label>MONTH:</label>
+        <input type="month" id="monthInput">
+        <label>LINE:</label>
+        <input type="text" id="lineInput" placeholder="Eg. A-1">
+      </div>
+    </header>
+
+    <div class="shift-toggle">
+      <button id="shiftA" class="active">Shift A</button>
+      <button id="shiftB">Shift B</button>
+    </div>
+   <div id="tableA" class="table-container">
+        <div class="table-header sticky-top">
+          <div class="d-flex align-items-center justify-content-between px-2">
+            <div class="fw-bold">A SHIFT — DEFECTS</div>
+            <div class="small text-muted">Dates 1 — 31</div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="sheet-table">
+            <thead>
+              <tr>
+                <th class="col-sno">S.No.</th>
+                <th class="col-def">DEFECT NAME</th>
+                <th class="col-last">LAST MONTH REJECTION</th>
+                <th class="col-due">DUE TO</th>
+
+                <!-- dates 1..31 -->
+                <!-- date cells are square via CSS -->
+                <th class="col-day">1</th><th class="col-day">2</th><th class="col-day">3</th><th class="col-day">4</th><th class="col-day">5</th>
+                <th class="col-day">6</th><th class="col-day">7</th><th class="col-day">8</th><th class="col-day">9</th><th class="col-day">10</th>
+                <th class="col-day">11</th><th class="col-day">12</th><th class="col-day">13</th><th class="col-day">14</th><th class="col-day">15</th>
+                <th class="col-day">16</th><th class="col-day">17</th><th class="col-day">18</th><th class="col-day">19</th><th class="col-day">20</th>
+                <th class="col-day">21</th><th class="col-day">22</th><th class="col-day">23</th><th class="col-day">24</th><th class="col-day">25</th>
+                <th class="col-day">26</th><th class="col-day">27</th><th class="col-day">28</th><th class="col-day">29</th><th class="col-day">30</th>
+                <th class="col-day">31</th>
+
+                <th class="col-total">TOTAL</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <!-- we create 12 sample defect rows for the sheet (you can add more) -->
+              <!-- each date cell is contentEditable so user can click and add numbers -->
+              <!-- S.No and defect name / due to are fixed text initially -->
+              <!-- Using data attributes helps JS later if needed -->
+              <!-- Row template -->
+  <!-- We'll generate rows using serverless JS below, but hard-coded here for offline use -->
+              <!-- Defect 1: PAINT CHIP -->
+              <tr>
+                <td rowspan="2" class="sno">1</td>
+                <td rowspan="2" class="def">PAINT CHIP</td>
+                <td class="last">12</td>
+                <td class="due">Process Child part</td>
+
+                <!-- dates 1-15 -->
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td>
+
+                <td rowspan="2" class="totalcell">0</td>
+              </tr>
+              <tr>
+                
+                <td class="last">12</td>
+                <td class="due">Process</td>
+
+                <!-- dates 16-31 -->
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+              </tr>
+
+              <!-- Defect 2: CHILD PART -->
+              <tr>
+                <td rowspan="2" class="sno">2</td>
+                <td rowspan="2" class="def">CHILD PART</td>
+                <td class="last">8</td>
+                <td class="due">Process  Child part</td>
+
+                <!-- dates 1-15 -->
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td>
+
+                <td rowspan="2" class="totalcell">0</td>
+              </tr>
+              <tr>
+                <td class="last">8</td>
+                <td class="due">Process</td>
+
+                <!-- dates 16-31 -->
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+              </tr>
+
+              <!-- add empty rows 3..12 -->
+              <script>
+                // For readability we keep HTML simple; below JS will append additional rows (3..12)
+              </script>
+
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SHIFT B TABLE (same structure, initially hidden) -->
+      <div id="tableB" class="table-container">
+        <div class="table-header sticky-top">
+          <div class="d-flex align-items-center justify-content-between px-2">
+            <div class="fw-bold">B SHIFT — DEFECTS</div>
+            <div class="small text-muted">Dates 1 — 31</div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="sheet-table" >          <thead>
+              <tr>
+                <th class="col-sno">S.No.</th>
+                <th class="col-def">DEFECT NAME</th>
+                <th class="col-last">LAST MONTH REJECTION</th>
+                <th class="col-due">DUE TO</th>
+
+                <!-- dates 1..31 -->
+                <th class="col-day">1</th><th class="col-day">2</th><th class="col-day">3</th><th class="col-day">4</th><th class="col-day">5</th>
+                <th class="col-day">6</th><th class="col-day">7</th><th class="col-day">8</th><th class="col-day">9</th><th class="col-day">10</th>
+                <th class="col-day">11</th><th class="col-day">12</th><th class="col-day">13</th><th class="col-day">14</th><th class="col-day">15</th>
+                <th class="col-day">16</th><th class="col-day">17</th><th class="col-day">18</th><th class="col-day">19</th><th class="col-day">20</th>
+                <th class="col-day">21</th><th class="col-day">22</th><th class="col-day">23</th><th class="col-day">24</th><th class="col-day">25</th>
+                <th class="col-day">26</th><th class="col-day">27</th><th class="col-day">28</th><th class="col-day">29</th><th class="col-day">30</th>
+                <th class="col-day">31</th>
+
+                <th class="col-total">TOTAL</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <!-- create a few blank rows for shift B -->
+              <!-- Defect 1: TOOL BREAKAGE -->
+              <tr>
+                <td rowspan="2" class="sno">1</td>
+                <td rowspan="2" class="def">TOOL BREAKAGE</td>
+                <td class="last">3</td>
+                <td class="due">Process</td>
+
+                <!-- dates 1-15 -->
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td>
+
+         <td rowspan="2" class="totalcell">0</td>
+              </tr>
+              <tr>
+                <td class="last">3</td>
+                <td class="due">Process</td>
+
+                <!-- dates 16-31 -->
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+                <td contenteditable="true" class="daycell"></td><td contenteditable="true" class="daycell"></td>
+              </tr>
+
+              <!-- more blank rows will be added by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <!-- Shift A Table -->
+    <div id="tableA" class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>S.NO</th>
+            <th>EMP. CODE</th>
+            <th>NAME</th>
+            <th>PROCESS (STANDARD WORK)</th>
+            <th>START DAY</th>
+            <script>
+              for (let i = 1; i <= 31; i++) {
+                document.write(`<th>${i}</th>`);
+              }
+            </script>
+          </tr>
+        </thead>
+        <tbody>
+          <script>
+            for (let r = 1; r <= 15; r++) {
+              document.write("<tr>");
+              document.write(`<td>${r}</td>`);
+              for (let c = 1; c <= 35; c++) {
+                if (c > 1) document.write('<td contenteditable="true"></td>');
+              }
+              document.write("</tr>");
+            }
+          </script>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Shift B Table -->
+    <div id="tableB" class="table-container" style="display: none;">
+      <table>
+        <thead>
+          <tr>
+            <th>S.NO</th>
+            <th>EMP. CODE</th>
+            <th>NAME</th>
+            <th>PROCESS (STANDARD WORK)</th>
+            <th>START DAY</th>
+            <script>
+              for (let i = 1; i <= 31; i++) {
+                document.write(`<th>${i}</th>`);
+              }
+            </script>
+          </tr>
+        </thead>
+        <tbody>
+          <script>
+            for (let r = 1; r <= 15; r++) {
+              document.write("<tr>");
+              document.write(`<td>${r}</td>`);
+              for (let c = 1; c <= 35; c++) {
+                if (c > 1) document.write('<td contenteditable="true"></td>');
+              }
+              document.write("</tr>");
+            }
+          </script>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const shiftA = document.getElementById('shiftA');
+    const shiftB = document.getElementById('shiftB');
+    const tableA = document.getElementById('tableA');
+    const tableB = document.getElementById('tableB');
+
+    shiftA.onclick = () => {
+      shiftA.classList.add('active');
+      shiftB.classList.remove('active');
+      tableA.style.display = 'block';
+      tableB.style.display = 'none';
+    };
+
+    shiftB.onclick = () => {
+      shiftB.classList.add('active');
+      shiftA.classList.remove('active');
+      tableB.style.display = 'block';
+      tableA.style.display = 'none';
+    };
+  </script>
+</body>
+</html>
